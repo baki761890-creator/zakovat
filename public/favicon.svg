@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Zakovat Online</title>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#172554" />
+      <stop offset="1" stop-color="#111827" />
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FDE68A" />
+      <stop offset="1" stop-color="#F59E0B" />
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="17" fill="url(#background)" />
+  <path
+    d="M16 17h32v7L27 41h21v7H16v-7l21-17H16z"
+    fill="url(#mark)"
+    stroke="#FEF3C7"
+    stroke-linejoin="round"
+    stroke-width="1"
+  />
+  <path d="m49 7 2.2 5.2L57 14l-5.8 2.1L49 22l-2.2-5.9L41 14l5.8-1.8z" fill="#fff" />
+</svg>

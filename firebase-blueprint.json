@@ -1,0 +1,738 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted registry document granting platform administrator privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "grantedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public player profile and competitive statistics (isolated from PII).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-zA-Z0-9_]+$" },
+        "usernameLower": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "totalGames": { "type": "integer" },
+        "wins": { "type": "integer" },
+        "losses": { "type": "integer" },
+        "draws": { "type": "integer" },
+        "totalPoints": { "type": "integer" },
+        "weeklyPoints": { "type": "integer" },
+        "monthlyPoints": { "type": "integer" },
+        "rating": { "type": "integer" },
+        "level": { "type": "integer" },
+        "experience": { "type": "integer" },
+        "achievements": { "type": "array" },
+        "isOnline": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "role": { "type": "string", "enum": ["player", "admin"] },
+        "isBlocked": { "type": "boolean" },
+        "preferredLanguage": { "type": "string", "enum": ["uz", "ru", "en"] },
+        "preferredTheme": { "type": "string", "enum": ["light", "dark"] }
+      },
+      "required": [
+        "uid",
+        "username",
+        "usernameLower",
+        "displayName",
+        "photoURL",
+        "createdAt",
+        "updatedAt",
+        "totalGames",
+        "wins",
+        "losses",
+        "draws",
+        "totalPoints",
+        "weeklyPoints",
+        "monthlyPoints",
+        "rating",
+        "level",
+        "experience",
+        "achievements",
+        "isOnline",
+        "lastSeen",
+        "role",
+        "isBlocked"
+      ]
+    },
+    "UserPrivateAccount": {
+      "title": "UserPrivateAccount",
+      "description": "Private PII and user settings isolated from public reads.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "favoriteQuestionIds": { "type": "array" },
+        "soundEnabled": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "favoriteQuestionIds", "soundEnabled", "notificationsEnabled", "updatedAt"]
+    },
+    "UsernameLock": {
+      "title": "UsernameLock",
+      "description": "Unique username reservation keyed by lowercase username.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-zA-Z0-9_]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Publicly queryable Zakovat question metadata without answer key.",
+      "type": "object",
+      "properties": {
+        "questionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "questionText": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "category": { "type": "string", "maxLength": 64 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard", "expert"] },
+        "imageURL": { "type": "string", "maxLength": 512 },
+        "translations": { "type": "object" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "isApproved": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reportCount": { "type": "integer" }
+      },
+      "required": [
+        "questionId",
+        "questionText",
+        "category",
+        "difficulty",
+        "createdBy",
+        "createdAt",
+        "updatedAt",
+        "isApproved",
+        "status",
+        "reportCount"
+      ]
+    },
+    "QuestionAnswer": {
+      "title": "QuestionAnswer",
+      "description": "Protected answer key and explanation for a question.",
+      "type": "object",
+      "properties": {
+        "questionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "answer": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "acceptedAnswers": { "type": "array" },
+        "explanation": { "type": "string", "maxLength": 1200 },
+        "translations": { "type": "object" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "isApproved": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["questionId", "answer", "acceptedAnswers", "explanation", "createdBy", "isApproved", "createdAt"]
+    },
+    "Room": {
+      "title": "Room",
+      "description": "Multiplayer room configuration and lobby status.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomCode": { "type": "string", "minLength": 6, "maxLength": 8, "pattern": "^[A-Z0-9]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "hostUid": { "type": "string", "maxLength": 128 },
+        "mode": { "type": "string", "enum": ["team", "ranked_1v1"] },
+        "format": { "type": "string", "enum": ["1x1", "2x2", "3x3", "4x4", "5x5"] },
+        "maxPlayers": { "type": "integer" },
+        "isPrivate": { "type": "boolean" },
+        "category": { "type": "string", "maxLength": 64 },
+        "difficulty": { "type": "string", "enum": ["mixed", "easy", "medium", "hard", "expert"] },
+        "questionCount": { "type": "integer" },
+        "questionDurationSec": { "type": "integer" },
+        "status": { "type": "string", "enum": ["waiting", "starting", "in_game", "finished", "terminated"] },
+        "participantUids": { "type": "array" },
+        "activeGameId": { "type": "string", "maxLength": 128 },
+        "chatEnabled": { "type": "boolean" },
+        "voiceEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "roomId",
+        "roomCode",
+        "name",
+        "hostUid",
+        "mode",
+        "format",
+        "maxPlayers",
+        "isPrivate",
+        "category",
+        "difficulty",
+        "questionCount",
+        "questionDurationSec",
+        "status",
+        "participantUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoomCode": {
+      "title": "RoomCode",
+      "description": "Lookup record mapping room code to roomId for private/public joins.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string", "minLength": 6, "maxLength": 8, "pattern": "^[A-Z0-9]+$" },
+        "roomId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hostUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomCode", "roomId", "hostUid", "createdAt"]
+    },
+    "RoomParticipant": {
+      "title": "RoomParticipant",
+      "description": "Player membership, team assignment, and live connection state inside a room.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 24 },
+        "displayName": { "type": "string", "maxLength": 48 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "rating": { "type": "integer" },
+        "team": { "type": "string", "enum": ["A", "B"] },
+        "isReady": { "type": "boolean" },
+        "isConnected": { "type": "boolean" },
+        "voiceConnected": { "type": "boolean" },
+        "microphoneEnabled": { "type": "boolean" },
+        "lastVoiceHeartbeat": { "type": "string", "format": "date-time" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "lastHeartbeat": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "username",
+        "displayName",
+        "photoURL",
+        "rating",
+        "team",
+        "isReady",
+        "isConnected",
+        "joinedAt",
+        "lastHeartbeat"
+      ]
+    },
+    "TeamChatMessage": {
+      "title": "TeamChatMessage",
+      "description": "Private team-only text message inside a multiplayer room.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teamId": { "type": "string", "enum": ["A", "B"] },
+        "senderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "senderAvatar": { "type": "string", "maxLength": 512 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "type": { "type": "string", "enum": ["text"] }
+      },
+      "required": [
+        "messageId",
+        "roomId",
+        "teamId",
+        "senderId",
+        "senderName",
+        "senderAvatar",
+        "text",
+        "createdAt",
+        "type"
+      ]
+    },
+    "MatchmakingEntry": {
+      "title": "MatchmakingEntry",
+      "description": "1v1 Ranked matchmaking queue entry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 24 },
+        "displayName": { "type": "string", "maxLength": 48 },
+        "photoURL": { "type": "string", "maxLength": 512 },
+        "rating": { "type": "integer" },
+        "status": { "type": "string", "enum": ["searching", "matched"] },
+        "matchedRoomId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "photoURL", "rating", "status", "createdAt", "updatedAt"]
+    },
+    "GameSession": {
+      "title": "GameSession",
+      "description": "Live multiplayer Zakovat game state synchronized across players without exposing answers prematurely.",
+      "type": "object",
+      "properties": {
+        "gameId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roomId": { "type": "string", "maxLength": 128 },
+        "hostUid": { "type": "string", "maxLength": 128 },
+        "mode": { "type": "string", "enum": ["team", "ranked_1v1"] },
+        "format": { "type": "string", "enum": ["1x1", "2x2", "3x3", "4x4", "5x5"] },
+        "status": { "type": "string", "enum": ["active", "finished", "terminated"] },
+        "phase": { "type": "string", "enum": ["question", "locked", "reveal", "finished"] },
+        "currentRoundIndex": { "type": "integer" },
+        "totalRounds": { "type": "integer" },
+        "questionDurationSec": { "type": "integer" },
+        "roundStartedAtMs": { "type": "integer" },
+        "roundEndsAtMs": { "type": "integer" },
+        "currentQuestion": { "type": "object" },
+        "teamScores": { "type": "object" },
+        "playerScores": { "type": "object" },
+        "playerTeams": { "type": "object" },
+        "playerUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "gameId",
+        "roomId",
+        "hostUid",
+        "mode",
+        "format",
+        "status",
+        "phase",
+        "currentRoundIndex",
+        "totalRounds",
+        "questionDurationSec",
+        "roundStartedAtMs",
+        "roundEndsAtMs",
+        "currentQuestion",
+        "teamScores",
+        "playerScores",
+        "playerTeams",
+        "playerUids",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameHostKey": {
+      "title": "GameHostKey",
+      "description": "Round answer key readable only by the game host or admin.",
+      "type": "object",
+      "properties": {
+        "roundIndex": { "type": "integer" },
+        "questionId": { "type": "string", "maxLength": 128 },
+        "questionText": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "maxLength": 64 },
+        "difficulty": { "type": "string", "maxLength": 24 },
+        "answer": { "type": "string", "maxLength": 200 },
+        "acceptedAnswers": { "type": "array" },
+        "explanation": { "type": "string", "maxLength": 1200 },
+        "translations": { "type": "object" }
+      },
+      "required": ["roundIndex", "questionId", "questionText", "category", "difficulty", "answer", "acceptedAnswers", "explanation"]
+    },
+    "GameSubmission": {
+      "title": "GameSubmission",
+      "description": "Player answer submission for a specific round.",
+      "type": "object",
+      "properties": {
+        "submissionId": { "type": "string", "maxLength": 160 },
+        "roundIndex": { "type": "integer" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "username": { "type": "string", "maxLength": 24 },
+        "team": { "type": "string", "enum": ["A", "B"] },
+        "answerText": { "type": "string", "maxLength": 200 },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["submissionId", "roundIndex", "uid", "username", "team", "answerText", "submittedAt"]
+    },
+    "GameReveal": {
+      "title": "GameReveal",
+      "description": "Revealed answer, explanation, and round grading after submission closes.",
+      "type": "object",
+      "properties": {
+        "roundIndex": { "type": "integer" },
+        "questionId": { "type": "string", "maxLength": 128 },
+        "answer": { "type": "string", "maxLength": 200 },
+        "explanation": { "type": "string", "maxLength": 1200 },
+        "translations": { "type": "object" },
+        "results": { "type": "array" },
+        "revealedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roundIndex", "questionId", "answer", "explanation", "results", "revealedAt"]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Completed multiplayer match history and rating deltas.",
+      "type": "object",
+      "properties": {
+        "matchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "gameId": { "type": "string", "maxLength": 128 },
+        "mode": { "type": "string", "enum": ["team", "ranked_1v1"] },
+        "format": { "type": "string", "enum": ["1x1", "2x2", "3x3", "4x4", "5x5"] },
+        "playerUids": { "type": "array" },
+        "teamAScore": { "type": "integer" },
+        "teamBScore": { "type": "integer" },
+        "winner": { "type": "string", "enum": ["A", "B", "draw"] },
+        "ratingChanges": { "type": "object" },
+        "playerSummaries": { "type": "array" },
+        "durationSec": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "matchId",
+        "gameId",
+        "mode",
+        "format",
+        "playerUids",
+        "teamAScore",
+        "teamBScore",
+        "winner",
+        "ratingChanges",
+        "playerSummaries",
+        "durationSec",
+        "createdAt"
+      ]
+    },
+    "PracticeSession": {
+      "title": "PracticeSession",
+      "description": "Completed AI Bot practice session record.",
+      "type": "object",
+      "properties": {
+        "sessionId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "difficulty": { "type": "string", "enum": ["easy", "medium", "hard", "expert"] },
+        "category": { "type": "string", "maxLength": 64 },
+        "totalQuestions": { "type": "integer" },
+        "playerScore": { "type": "integer" },
+        "botScore": { "type": "integer" },
+        "winner": { "type": "string", "enum": ["player", "bot", "draw"] },
+        "usedAiProvider": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sessionId",
+        "uid",
+        "difficulty",
+        "category",
+        "totalQuestions",
+        "playerScore",
+        "botScore",
+        "winner",
+        "usedAiProvider",
+        "createdAt"
+      ]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Pending or resolved friend request between two users.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "senderUsername": { "type": "string", "maxLength": 24 },
+        "senderDisplayName": { "type": "string", "maxLength": 48 },
+        "senderPhotoURL": { "type": "string", "maxLength": 512 },
+        "receiverUid": { "type": "string", "maxLength": 128 },
+        "receiverUsername": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "requestId",
+        "senderUid",
+        "senderUsername",
+        "senderDisplayName",
+        "senderPhotoURL",
+        "receiverUid",
+        "receiverUsername",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Friendship": {
+      "title": "Friendship",
+      "description": "Accepted friendship edge between two UIDs.",
+      "type": "object",
+      "properties": {
+        "friendshipId": { "type": "string", "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["friendshipId", "userUids", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification addressed to a single user.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userUid": { "type": "string", "maxLength": 128 },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["friend_request", "room_invite", "game_start", "match_result", "achievement", "system"] },
+        "title": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "maxLength": 400 },
+        "link": { "type": "string", "maxLength": 256 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "userUid", "senderUid", "type", "title", "message", "link", "isRead", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Moderation report for a question, user, or active game.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["question", "user", "game"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 120 },
+        "details": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "resolved", "dismissed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "reporterUid", "targetType", "targetId", "reason", "details", "status", "createdAt", "updatedAt"]
+    },
+    "Achievement": {
+      "title": "Achievement",
+      "description": "Platform achievement catalog entry.",
+      "type": "object",
+      "properties": {
+        "achievementId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 240 },
+        "xpReward": { "type": "integer" },
+        "category": { "type": "string", "maxLength": 40 }
+      },
+      "required": ["achievementId", "title", "description", "xpReward", "category"]
+    },
+    "UserAchievement": {
+      "title": "UserAchievement",
+      "description": "Unlocked achievement record for a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 200, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userUid": { "type": "string", "maxLength": 128 },
+        "achievementId": { "type": "string", "maxLength": 64 },
+        "unlockedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userUid", "achievementId", "unlockedAt"]
+    },
+    "PlatformSettings": {
+      "title": "PlatformSettings",
+      "description": "Global gameplay configuration and platform announcement.",
+      "type": "object",
+      "properties": {
+        "defaultQuestionDurationSec": { "type": "integer" },
+        "maxRoomPlayers": { "type": "integer" },
+        "maintenanceMode": { "type": "boolean" },
+        "announcement": { "type": "string", "maxLength": 300 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["defaultQuestionDurationSec", "maxRoomPlayers", "maintenanceMode", "announcement", "updatedBy", "updatedAt"]
+    },
+    "SystemLog": {
+      "title": "SystemLog",
+      "description": "Sanitized platform audit and operational log entry (never stores PII secrets or private chat content).",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "severity": { "type": "string", "enum": ["DEBUG", "INFO", "WARN", "ERROR"] },
+        "service": { "type": "string", "enum": ["auth", "users", "rooms", "matchmaking", "gameplay", "chat", "rating", "api", "firestore", "frontend", "functions", "monitoring"] },
+        "eventName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "roomId": { "type": "string", "maxLength": 128 },
+        "gameId": { "type": "string", "maxLength": 128 },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "errorCode": { "type": "string", "maxLength": 64 },
+        "message": { "type": "string", "maxLength": 300 },
+        "durationMs": { "type": "integer" },
+        "metadata": { "type": "object" }
+      },
+      "required": ["logId", "timestamp", "dateKey", "severity", "service", "eventName", "uid", "requestId", "message"]
+    },
+    "SystemMetric": {
+      "title": "SystemMetric",
+      "description": "Real-time latency and performance measurement sample across API, Firestore, page load, matchmaking, chat delivery, and gameplay sync.",
+      "type": "object",
+      "properties": {
+        "metricId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "metricType": { "type": "string", "enum": ["api_response", "firestore_query", "page_load", "game_sync", "matchmaking_duration", "chat_delivery", "backend_execution"] },
+        "operation": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "durationMs": { "type": "integer" },
+        "isSlow": { "type": "boolean" },
+        "success": { "type": "boolean" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "roomId": { "type": "string", "maxLength": 128 },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 64 }
+      },
+      "required": ["metricId", "timestamp", "dateKey", "metricType", "operation", "durationMs", "isSlow", "success", "uid", "requestId"]
+    },
+    "ErrorReport": {
+      "title": "ErrorReport",
+      "description": "Sanitized error report across frontend, auth, Firestore, backend API, matchmaking, gameplay sync, chat, and rating services.",
+      "type": "object",
+      "properties": {
+        "errorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "source": { "type": "string", "enum": ["react_frontend", "firebase_auth", "firestore", "cloud_functions", "backend_api", "matchmaking", "game_sync", "text_chat", "rating_calc"] },
+        "severity": { "type": "string", "enum": ["WARN", "ERROR"] },
+        "errorCode": { "type": "string", "maxLength": 64 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "route": { "type": "string", "maxLength": 160 },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "uid": { "type": "string", "maxLength": 128 },
+        "roomId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["open", "resolved"] },
+        "sentryEventId": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["errorId", "timestamp", "dateKey", "source", "severity", "errorCode", "message", "route", "requestId", "uid", "status"]
+    },
+    "UserActivity": {
+      "title": "UserActivity",
+      "description": "Sanitized user activity and security audit event stream.",
+      "type": "object",
+      "properties": {
+        "activityId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "dateKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "uid": { "type": "string", "maxLength": 128 },
+        "username": { "type": "string", "maxLength": 32 },
+        "eventName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "category": { "type": "string", "enum": ["auth", "room", "game", "matchmaking", "chat", "rating", "security"] },
+        "roomId": { "type": "string", "maxLength": 128 },
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "status": { "type": "string", "enum": ["success", "failed", "blocked"] }
+      },
+      "required": ["activityId", "timestamp", "dateKey", "uid", "username", "eventName", "category", "requestId", "status"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin role documents."
+    },
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public player profile and rating telemetry."
+    },
+    "/users/{uid}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateAccount" },
+      "description": "Isolated private PII (email) and personal settings."
+    },
+    "/usernames/{usernameLower}": {
+      "schema": { "$ref": "#/entities/UsernameLock" },
+      "description": "Unique username registry."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Question bank prompts and approval status."
+    },
+    "/questionAnswers/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionAnswer" },
+      "description": "Protected answer keys and explanations."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Online game rooms and matchmaking lobbies."
+    },
+    "/roomCodes/{roomCode}": {
+      "schema": { "$ref": "#/entities/RoomCode" },
+      "description": "Lookup index from room code to roomId."
+    },
+    "/rooms/{roomId}/participants/{uid}": {
+      "schema": { "$ref": "#/entities/RoomParticipant" },
+      "description": "Live room participant ready and connection status."
+    },
+    "/rooms/{roomId}/teamChats/{teamId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/TeamChatMessage" },
+      "description": "Team-isolated real-time text chat messages (teamId is A or B)."
+    },
+    "/matchmakingQueue/{uid}": {
+      "schema": { "$ref": "#/entities/MatchmakingEntry" },
+      "description": "1v1 ranked matchmaking queue."
+    },
+    "/games/{gameId}": {
+      "schema": { "$ref": "#/entities/GameSession" },
+      "description": "Active multiplayer game state."
+    },
+    "/games/{gameId}/hostKeys/{roundIndex}": {
+      "schema": { "$ref": "#/entities/GameHostKey" },
+      "description": "Protected per-round answer key accessible only to the game host."
+    },
+    "/games/{gameId}/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/GameSubmission" },
+      "description": "Per-player round answer submissions."
+    },
+    "/games/{gameId}/reveals/{roundIndex}": {
+      "schema": { "$ref": "#/entities/GameReveal" },
+      "description": "Revealed round answer, explanation, and grading."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Completed match history."
+    },
+    "/practiceSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PracticeSession" },
+      "description": "AI Bot practice history."
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend request workflow."
+    },
+    "/friendships/{friendshipId}": {
+      "schema": { "$ref": "#/entities/Friendship" },
+      "description": "Active friendships."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "In-app notifications."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Moderation reports."
+    },
+    "/achievements/{achievementId}": {
+      "schema": { "$ref": "#/entities/Achievement" },
+      "description": "Achievement definitions."
+    },
+    "/userAchievements/{docId}": {
+      "schema": { "$ref": "#/entities/UserAchievement" },
+      "description": "Unlocked user achievements."
+    },
+    "/platformSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/PlatformSettings" },
+      "description": "Global platform configuration."
+    },
+    "/systemLogs/{logId}": {
+      "schema": { "$ref": "#/entities/SystemLog" },
+      "description": "Admin-only sanitized system event logs."
+    },
+    "/systemMetrics/{metricId}": {
+      "schema": { "$ref": "#/entities/SystemMetric" },
+      "description": "Admin-only performance and latency telemetry samples."
+    },
+    "/errorReports/{errorId}": {
+      "schema": { "$ref": "#/entities/ErrorReport" },
+      "description": "Admin-only structured error tracking records."
+    },
+    "/userActivity/{activityId}": {
+      "schema": { "$ref": "#/entities/UserActivity" },
+      "description": "Admin-only user activity and security audit feed."
+    }
+  }
+}

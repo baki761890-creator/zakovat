@@ -1,0 +1,8 @@
+{
+  "name": "Zakovat Online",
+  "description": "Competitive online intellectual quiz platform featuring real-time team battles, 1v1 ranked matchmaking, AI practice mode, question bank, leaderboards, and moderation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
